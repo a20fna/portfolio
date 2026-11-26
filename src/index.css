@@ -1,0 +1,529 @@
+:root {
+  --bg: #03040a;
+  --text: #b8c0d9;
+  --text-h: #f5f7ff;
+  --accent: #7dd3fc;
+  --accent-2: #c084fc;
+  --card: rgba(15, 18, 35, 0.55);
+  --card-border: rgba(125, 211, 252, 0.18);
+  --sans: system-ui, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 16px/1.6 var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow-x: hidden;
+  /* 左下角星空紫（略暗），紫色区域向页面中心延伸，再过渡到右上角偏黑 */
+  background: linear-gradient(
+    45deg,
+    #26134a 0%,
+    #170a30 30%,
+    #0c0820 60%,
+    #050410 80%,
+    #020206 100%
+  );
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--text-h);
+  font-weight: 600;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* ---------- 星空画布 ---------- */
+.starfield {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- 鼠标光晕与光环 ---------- */
+.cursor-glow,
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  z-index: 100;
+  display: none;
+}
+
+@media (pointer: fine) {
+  .cursor-glow,
+  .cursor-ring {
+    display: block;
+  }
+}
+
+.cursor-glow {
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(125, 211, 252, 0.16), transparent 65%);
+  mix-blend-mode: screen;
+}
+
+.cursor-ring {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid rgba(125, 211, 252, 0.9);
+  transition:
+    width 0.25s ease,
+    height 0.25s ease,
+    background 0.25s ease;
+}
+
+.cursor-ring.is-hot {
+  width: 56px;
+  height: 56px;
+  background: rgba(192, 132, 252, 0.12);
+  border-color: rgba(192, 132, 252, 0.9);
+}
+
+/* ---------- 页面结构 ---------- */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.hero {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 0;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 4px;
+  color: var(--accent);
+  opacity: 0;
+  animation: rise 0.9s ease forwards;
+}
+
+.title {
+  margin: 20px 0;
+  font-size: clamp(44px, 9vw, 96px);
+  letter-spacing: -2px;
+  line-height: 1.05;
+  background: linear-gradient(120deg, #fff 10%, var(--accent) 45%, var(--accent-2) 80%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    rise 1s 0.15s ease both,
+    shimmer 8s linear infinite;
+}
+
+.lead {
+  font-size: clamp(15px, 2.4vw, 19px);
+  opacity: 0;
+  animation: rise 1s 0.4s ease forwards;
+}
+
+.scroll-hint {
+  margin-top: 48px;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--text);
+  opacity: 0;
+  animation:
+    rise 1s 0.7s ease forwards,
+    bob 2.4s 1.7s ease-in-out infinite;
+}
+
+.scroll-hint:hover {
+  color: var(--accent);
+}
+
+/* ---------- 作品区 ---------- */
+.works {
+  padding: 40px 0 80px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 26px;
+  margin-bottom: 28px;
+}
+
+.section-title span {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--bg);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.project-card {
+  position: relative;
+  padding: 26px 24px 22px;
+  min-height: 190px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 0.25s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+  transform-style: preserve-3d;
+  opacity: 0;
+  animation: rise 0.8s ease forwards;
+}
+
+/* 卡片悬停时的光斑 */
+.project-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 0%, rgba(125, 211, 252, 0.18), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.project-card:hover::before,
+.project-card:focus-visible::before {
+  opacity: 1;
+}
+
+.project-card:hover,
+.project-card:focus-visible {
+  border-color: rgba(192, 132, 252, 0.55);
+  box-shadow: 0 0 40px rgba(125, 211, 252, 0.15);
+  outline: none;
+}
+
+.card-index {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+
+.project-card h2 {
+  margin: 10px 0 8px;
+  font-size: 21px;
+}
+
+.project-card p {
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+.tags {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tags li {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  color: var(--accent);
+  background: rgba(125, 211, 252, 0.06);
+}
+
+.footer {
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.5;
+  padding-bottom: 40px;
+}
+
+/* ---------- 详情弹层 ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: rgba(2, 3, 10, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade 0.25s ease;
+}
+
+.modal {
+  position: relative;
+  width: 90vw;
+  height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px 28px;
+  border-radius: 20px;
+  background: #0b0d1c;
+  border: 1px solid var(--card-border);
+  box-shadow: 0 0 80px rgba(124, 58, 237, 0.25);
+  animation: rise 0.35s ease;
+}
+
+/* 等比缩放容器：外层占满剩余空间，内容按宽高中较小的比例缩放，不出现滚动条 */
+.fit-outer {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-color: rgba(125, 211, 252, 0.4) transparent;
+}
+
+.fit-inner {
+  text-align: left;
+  padding-right: 60px;
+}
+
+
+.modal h2 {
+  font-size: 28px;
+  padding-right: 40px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-h);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: rgba(192, 132, 252, 0.3);
+}
+
+.markdown {
+  margin-top: 20px;
+  font-size: 15px;
+}
+
+.markdown h2,
+.markdown h3 {
+  font-size: 18px;
+  margin: 22px 0 10px;
+}
+
+.markdown ul {
+  padding-left: 20px;
+}
+
+.markdown li {
+  margin: 6px 0;
+}
+
+/* 截图按弹层设计宽度等比缩放，不再被裁切；手机截图单独限定宽度 */
+.markdown img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 20px 0;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+}
+
+
+.markdown code {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(125, 211, 252, 0.1);
+  color: var(--accent);
+}
+
+.modal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+  font-weight: 600;
+}
+
+/* ---------- 动效 ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* 用户偏好减少动态效果时关闭动画 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 640px) {
+  .hero {
+    min-height: 88svh;
+  }
+
+  .project-card {
+    min-height: 0;
+  }
+
+  .modal {
+    width: 94vw;
+    height: 88vh;
+    height: 88dvh;
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+
+  .fit-inner {
+    padding-right: 36px;
+  }
+
+  .modal h2 {
+    font-size: 22px;
+    padding-right: 36px;
+  }
+
+  .modal-close,
+  .scroll-hint,
+  .project-card {
+    min-height: 44px;
+  }
+
+  .modal-close {
+    min-width: 44px;
+    top: 8px;
+    right: 8px;
+  }
+
+  .markdown {
+    overflow-wrap: anywhere;
+  }
+
+  .markdown pre {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .modal-links {
+    gap: 12px 20px;
+  }
+}
+
+/* 触摸设备没有真正的悬停，去掉卡片的悬停阴影，避免点击后残留高亮 */
+@media (hover: none) {
+  .project-card:hover {
+    box-shadow: none;
+    border-color: var(--card-border);
+  }
+}
